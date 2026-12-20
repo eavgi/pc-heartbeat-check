@@ -1,0 +1,17 @@
+name: Monthly keepalive
+on:
+  schedule:
+    - cron: '17 9 1 * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%Y-%m-%dT%H:%MZ > .keepalive
+          git config user.name 'heartbeat-keepalive'
+          git config user.email 'actions@users.noreply.github.com'
+          git add .keepalive && git commit -m 'keepalive' && git push

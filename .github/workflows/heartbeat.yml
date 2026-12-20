@@ -1,0 +1,27 @@
+name: Jarvis PC heartbeat lost
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the PC answers
+        env:
+          STATUS_URL: ${{ secrets.STATUS_URL }}
+        run: |
+          if [ -z "$STATUS_URL" ]; then echo "STATUS_URL not set yet; skipping"; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$STATUS_URL" || echo 000)
+            echo "try $i: $code"
+            [ "$code" = "200" ] && exit 0
+            [ "$i" -lt 3 ] && sleep 45
+          done
+          echo "::error::Jarvis PC heartbeat lost"
+          exit 1
